@@ -19,8 +19,8 @@
 *****************************************************************************************
 '''
 
-# Team ID:          < Team-ID >
-# Author List:      < Names of the team members who worked on this file, comma separated >
+# Team ID:          eYRC#3317
+# Author List:      golu kumar , sonam kumari , satya singh , farheen afroz 
 # Filename:         path_tracking.py
 # Functions:        ackermann_wheel_angles, compute_steering
 
@@ -67,8 +67,20 @@ def ackermann_wheel_angles(delta):
     `right_wheel_angle` : [ float ]  angle for the right front wheel, radians
     '''
 
-    left_wheel_angle = 0
-    right_wheel_angle = 0
+    if abs(delta) < 1e-9:
+        return 0.0, 0.0
+
+    #effective track width considering kingpin wheel offset
+    EFFECTIVE_TRACK_WIDTH = TRACK_WIDTH + 2.0 * WHEEL_OFFSET
+
+    sin_delta = math.sin(delta)
+    cos_delta = math.cos(delta)
+
+    numerator = 2.0 * WHEELBASE * sin_delta
+    denominator = 2.0 * WHEELBASE * cos_delta
+
+    left_wheel_angle = math.atan2(numerator, denominator - (EFFECTIVE_TRACK_WIDTH * sin_delta))
+    right_wheel_angle = math.atan2(numerator, denominator + (EFFECTIVE_TRACK_WIDTH * sin_delta))
 
     return left_wheel_angle, right_wheel_angle
 
@@ -109,8 +121,27 @@ def compute_steering(target_y, current_values):
     ONLY compute and return the steering angle: no print(), no plotting, and
     no commanding the simulator - the control loop below does all of that.
     '''
+    y = current_values["y"]
+    yaw = current_values["yaw"]
+    speed = current_values["speed"]
 
-    steering = 0
+    #1cross-track error /ey
+    #since driving along -x, turning left (+ve steering) decrease the value of  y
+    #therefore, if y > target_y, positive error demands positive (left) steering
+    e_y = y - target_y
+
+    #2 heading error
+    # Heading relative to straight road along -x
+    heading_error = -yaw
+
+    #3 stanley control 
+    k = 1.25          #  tjis is the gain for cross-track error (tuned for fast convergence without overshoot)
+    k_soft = 0.1     #at low speend preventing division by zwero
+
+    # Stanley Control Law
+    crosstrack_term = math.atan2(k * e_y, speed + k_soft)
+    steering = heading_error + crosstrack_term
+
     return steering
 
 

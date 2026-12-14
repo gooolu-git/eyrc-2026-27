@@ -19,11 +19,11 @@
 *****************************************************************************************
 '''
 
-# Team ID:          < Team-ID >
-# Author List:      < Names of the team members who worked on this file, comma separated >
-# Filename:         ackermann_steering.py
+# Team ID:          eYRC#3317 
+# Author List:      golu kumar , sonam kumari , satya singh , farheen afroz 
+# Filename:         NV_Task1A.py
 # Functions:        ackermann_wheel_angles
-# Global variables: < List any global variables you add, "None" if you add none >
+# Global variables: EFFECTIVE_TRACK_WIDTH_WIDTH
 
 
 ####################### IMPORT MODULES #######################
@@ -36,14 +36,13 @@ import numpy as np
 WHEELBASE = 0.120           # L: distance between front and rear axle centrelines
 TRACK_WIDTH = 0.110         # W: distance between left and right wheel centre
 WHEEL_OFFSET = 0.0275       # O: distance between kingpin axis and wheel centre.
+EFFECTIVE_TRACK_WIDTH_WIDTH = (TRACK_WIDTH - 2 * WHEEL_OFFSET) # we need to do this since the wheel offset varies the ackermans angle 
 ##############################################################
 
 
 ##############################################################
 ############### ADD YOUR IMPLEMENTATION HERE #################
 ##############################################################
-
-
 def ackermann_wheel_angles(delta):
     '''
     Purpose:
@@ -67,10 +66,18 @@ def ackermann_wheel_angles(delta):
     ---
     WHEEL_OFFSET changes the effective half-track width inside each wheel's triangle.
     '''
-
-
-    return left_angle, right_angle
-
+    if abs(delta) < 1e-9:
+        return 0.0, 0.0
+    sin_delta = np.sin(delta)
+    cos_delta = np.cos(delta)
+    # calculating the denominator and numerator  part
+    numerator = 2 * WHEELBASE * sin_delta 
+    denominator = 2 * WHEELBASE * cos_delta 
+    #now finally calculating the left and right angle using the above num. and deno.
+    left_angle = np.arctan2(numerator,denominator - (EFFECTIVE_TRACK_WIDTH_WIDTH * sin_delta))
+    right_angle = np.arctan2(numerator,denominator + (EFFECTIVE_TRACK_WIDTH_WIDTH * sin_delta))
+    # returnig the values
+    return float(left_angle), float(right_angle)
 
 ##############################################################
 ################ END OF YOUR IMPLEMENTATION ##################
